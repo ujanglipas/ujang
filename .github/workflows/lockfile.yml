@@ -1,0 +1,27 @@
+name: lockfile
+
+# Regenerates package-lock.json on npm's own machinery and commits it.
+# The app repo pins React 18; Next 16 needs React 19, so keep the build on Next 15.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+      - run: npm install --package-lock-only --no-audit --no-fund
+      - run: git diff --stat
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: relock dependencies" || echo "lockfile unchanged"
+          git push
